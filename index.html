@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecurePay Market , Shop with Protected Checkout</title>
+<meta name="description" content="SecurePay Market, a B2C store demonstrating secure electronic payment processes: encrypted checkout, EFT, and tokenisation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#028090;--seafoam:#00A896;--mint:#02C39A;
+  --navy:#0b2b2e;--navy2:#11383c;
+  --bg:#f1f6f6;--card:#ffffff;--ink:#10282b;--muted:#5e7679;--line:#dde9e9;
+  --danger:#e23d52;--ok:#02C39A;--gold:#e8b44a;
+  --shadow:0 18px 46px -24px rgba(11,43,46,.4);--radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.dsp{font-family:"Sora",sans-serif;line-height:1.12;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+.ticker{background:var(--navy);color:#bfe6e3;font-size:12.5px;text-align:center;padding:8px 16px;letter-spacing:.02em;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.ticker b{color:var(--mint);font-weight:600}
+
+header{position:sticky;top:0;z-index:40;background:rgba(241,246,246,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding:15px 22px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Sora";font-weight:800;font-size:21px}
+.brand .sh{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--mint));display:grid;place-items:center;color:#fff}
+.brand .sh svg{width:19px;height:19px}
+.brand b{color:var(--teal)}
+.nav-links{display:flex;gap:24px;font-size:14.5px;font-weight:500}
+.nav-links a{opacity:.8}.nav-links a:hover{opacity:1;color:var(--teal)}
+.cart-btn{position:relative;display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:30px;font-weight:600;font-size:14px}
+.cart-btn:hover{background:var(--navy2)}
+.cart-btn svg{width:18px;height:18px}
+.cart-count{background:var(--mint);color:var(--navy);font-size:11px;font-weight:700;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.cart-count.hide{display:none}
+
+.hero{background:radial-gradient(120% 120% at 90% -10%,rgba(2,195,154,.18),transparent 55%),var(--bg)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:60px 22px 64px;max-width:1180px;margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#dff3f0;color:var(--teal);font-weight:600;font-size:13px;padding:7px 14px;border-radius:30px;margin-bottom:18px}
+.pill svg{width:15px;height:15px}
+.hero h1{font-size:clamp(34px,5vw,56px)}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{font-size:17.5px;color:var(--muted);max-width:460px;margin:18px 0 26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 26px;border-radius:30px;font-weight:600;font-size:15px;transition:.2s;border:1.5px solid transparent}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:#016b78;transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn-ghost{border-color:var(--ink);color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:#fff}
+.trust-mini{display:flex;gap:22px;margin-top:26px;flex-wrap:wrap}
+.trust-mini div{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);font-weight:500}
+.trust-mini svg{width:18px;height:18px;color:var(--mint)}
+.hero-card{background:var(--navy);border-radius:22px;padding:28px;color:#dff3f0;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-card h3{color:#fff;font-size:18px;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.hero-card h3 svg{width:20px;height:20px;color:var(--mint)}
+.cc{background:linear-gradient(135deg,var(--teal),var(--navy2));border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:20px;font-family:"Sora";letter-spacing:.06em}
+.cc .num{font-size:19px;margin:18px 0 14px;color:#fff}
+.cc .row{display:flex;justify-content:space-between;font-size:11px;color:#9fc7c4;text-transform:uppercase;letter-spacing:.1em}
+.cc .row b{display:block;color:#fff;font-size:14px;letter-spacing:.04em;margin-top:3px}
+.lock-line{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12.5px;color:var(--mint)}
+.lock-line svg{width:15px;height:15px}
+
+.section{padding:64px 0}
+.sec-head{text-align:center;max-width:600px;margin:0 auto 38px}
+.sec-head .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:9px}
+.sec-head h2{font-size:clamp(26px,3.6vw,38px)}
+.sec-head p{color:var(--muted);margin-top:9px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.22s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:transparent}
+.card .thumb{aspect-ratio:1/1;overflow:hidden;background:#eef4f4}
+.card .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .thumb img{transform:scale(1.05)}
+.card .info{padding:16px 17px 18px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card .info .cat{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--seafoam);font-weight:700}
+.card .info h3{font-size:17px;font-weight:600;font-family:"Sora"}
+.card .info .rate{font-size:12.5px;color:var(--gold)}
+.card .info .bot{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card .price{font-family:"Sora";font-weight:700;font-size:19px}
+.add{background:var(--teal);color:#fff;border-radius:24px;padding:9px 15px;font-size:13.5px;font-weight:600;transition:.18s;white-space:nowrap}
+.add:hover{background:#016b78}
+
+.protect{background:var(--navy);color:#cfe9e6}
+.protect .wrap{padding:64px 22px}
+.protect .eyebrow{color:var(--mint)}
+.protect h2{color:#fff;text-align:center;font-size:clamp(25px,3.4vw,34px);margin-bottom:8px}
+.protect .sub{text-align:center;color:#9fc7c4;max-width:560px;margin:0 auto 38px}
+.pcols{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pcol{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:22px}
+.pcol .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--mint));display:grid;place-items:center;margin-bottom:14px;color:#fff}
+.pcol .ic svg{width:22px;height:22px}
+.pcol h4{color:#fff;font-family:"Sora";font-size:16px;margin-bottom:6px}
+.pcol p{font-size:13.5px;color:#9fc7c4}
+
+footer{background:#08272a;color:#8fb3b1;padding:46px 0 26px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+footer h4{color:#fff;font-family:"Sora";font-size:16px;margin-bottom:12px}
+footer a{display:block;padding:4px 0;font-size:14px;opacity:.85}footer a:hover{opacity:1;color:var(--mint)}
+.foot-bottom{border-top:1px solid #14454a;margin-top:34px;padding-top:18px;font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#6f9694}
+
+/* cart drawer */
+.scrim{position:fixed;inset:0;background:rgba(11,43,46,.5);backdrop-filter:blur(2px);opacity:0;visibility:hidden;transition:.3s;z-index:60}
+.scrim.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;height:100%;width:410px;max-width:92vw;background:var(--bg);z-index:70;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-18px 0 50px -28px rgba(0,0,0,.5)}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 15px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-size:20px}
+.x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:var(--ink)}
+.x:hover{background:#e2eded}
+.drawer-body{flex:1;overflow-y:auto;padding:6px 20px}
+.line{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line)}
+.line .lt{width:66px;height:66px;border-radius:10px;overflow:hidden;flex-shrink:0;background:#e2eded}
+.line .lt img{width:100%;height:100%;object-fit:cover}
+.line .ld{flex:1}
+.line .ld h4{font-size:15px;font-family:"Sora";font-weight:600}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:7px;background:#fff}
+.qty button{width:28px;height:28px;font-size:15px;color:var(--ink)}.qty button:hover{background:#e2eded}
+.qty span{min-width:28px;text-align:center;font-weight:600;font-size:13.5px}
+.line .lr{text-align:right}
+.line .lr .lp{font-weight:700;font-family:"Sora"}
+.rm{font-size:12px;color:var(--muted);text-decoration:underline;margin-top:8px}.rm:hover{color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:60px 18px}
+.empty svg{width:48px;height:48px;margin:0 auto 12px;color:var(--seafoam)}
+.drawer-foot{padding:18px 20px;border-top:1px solid var(--line);background:#fff}
+.sub{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.sub.tot{font-size:18px;font-weight:700;font-family:"Sora";margin:10px 0 14px}
+.drawer-foot .btn{width:100%}
+.secure-note{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;color:var(--muted);margin-top:10px}
+.secure-note svg{width:14px;height:14px;color:var(--mint)}
+
+/* modal */
+.mscrim{position:fixed;inset:0;background:rgba(11,43,46,.55);backdrop-filter:blur(3px);z-index:80;display:grid;place-items:center;padding:18px;opacity:0;visibility:hidden;transition:.25s}
+.mscrim.open{opacity:1;visibility:visible}
+.modal{background:var(--bg);border-radius:22px;width:100%;max-width:720px;max-height:92vh;overflow:hidden;transform:scale(.96);transition:.25s;box-shadow:var(--shadow);position:relative}
+.mscrim.open .modal{transform:none}
+.mclose{position:absolute;top:14px;right:14px;z-index:6;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;box-shadow:var(--shadow)}
+.checkout{padding:26px 28px 28px;max-height:92vh;overflow-y:auto}
+.steps{display:flex;gap:6px;margin:4px 0 22px}
+.step{flex:1;text-align:center}
+.step .dot{width:30px;height:30px;border-radius:50%;background:#dde9e9;color:var(--muted);display:grid;place-items:center;margin:0 auto 6px;font-weight:700;font-size:13px;transition:.25s}
+.step.done .dot,.step.active .dot{background:var(--teal);color:#fff}
+.step small{font-size:11px;color:var(--muted)}
+.step.active small{color:var(--ink);font-weight:600}
+.pane{display:none}.pane.show{display:block;animation:rise .3s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal)}
+.field.bad input{border-color:var(--danger)}
+.errline{color:var(--danger);font-size:12px;margin-top:5px;display:none}
+.field.bad .errline{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.summ{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:16px}
+.summ .r{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.summ .r.t{font-weight:700;font-size:17px;border-top:1px solid var(--line);margin-top:7px;padding-top:10px;font-family:"Sora"}
+.conav{display:flex;gap:11px;margin-top:6px}.conav .btn{flex:1}
+
+/* card input visual */
+.cardbox{position:relative}
+.cardtype{position:absolute;right:14px;top:37px;font-weight:700;font-size:12px;color:var(--teal);letter-spacing:.04em}
+
+/* secure payment visualiser */
+.viz{padding:8px 4px}
+.viz h3{text-align:center;font-size:19px;margin-bottom:4px}
+.viz .stagelbl{text-align:center;color:var(--muted);font-size:13.5px;min-height:20px;margin-bottom:18px;font-weight:500}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:4px;margin:6px 0 20px}
+.node{text-align:center}
+.node .nc{width:74px;height:74px;border-radius:18px;margin:0 auto 9px;display:grid;place-items:center;background:#fff;border:2px solid var(--line);color:var(--muted);transition:.3s;position:relative}
+.node.active .nc{border-color:var(--teal);color:var(--teal);box-shadow:0 0 0 6px rgba(2,128,144,.12)}
+.node.okstate .nc{border-color:var(--mint);color:var(--mint);box-shadow:0 0 0 6px rgba(2,195,154,.16)}
+.node .nc svg{width:32px;height:32px}
+.node small{font-size:12px;font-weight:600}
+.node .sub2{font-size:10.5px;color:var(--muted);display:block}
+.link{position:relative;height:3px;background:#dde9e9;border-radius:3px;min-width:36px;overflow:visible}
+.link .pkt{position:absolute;top:50%;left:0;width:14px;height:14px;border-radius:50%;background:var(--teal);transform:translate(-50%,-50%) scale(0);transition:left 1s linear,transform .25s}
+.link.run .pkt{transform:translate(-50%,-50%) scale(1);left:100%}
+.link .lk{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mint);white-space:nowrap;opacity:0;transition:.3s;display:flex;align-items:center;gap:3px;font-weight:600}
+.link .lk svg{width:11px;height:11px}
+.link.secured .lk{opacity:1}
+.link.secured{background:linear-gradient(90deg,var(--teal),var(--mint))}
+.tokrow{text-align:center;margin:14px 0 6px}
+.tokrow .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+.tokval{font-family:"Sora";font-size:18px;letter-spacing:.14em;color:var(--ink);transition:.3s;display:inline-flex;align-items:center;gap:9px}
+.tokval.enc{color:var(--teal)}
+.tokval svg{width:18px;height:18px}
+.authbadge{text-align:center;margin-top:6px;font-weight:700;font-family:"Sora";font-size:16px;opacity:0;transition:.3s}
+.authbadge.show{opacity:1;color:var(--mint)}
+
+.confirm{text-align:center;padding:14px 8px}
+.confirm .ck{width:72px;height:72px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:0 auto 16px;animation:pop .4s both}
+@keyframes pop{from{transform:scale(0)}to{transform:none}}
+.confirm h2{font-size:27px;margin-bottom:6px}
+.confirm p{color:var(--muted)}
+.receipt{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;margin:16px 0;text-align:left;font-size:13.5px}
+.receipt .r{display:flex;justify-content:space-between;padding:5px 0}
+.receipt .r b{font-family:"Sora"}
+.masked{font-family:"Sora";color:var(--teal)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--navy);color:#dff3f0;padding:13px 22px;border-radius:30px;font-size:14px;font-weight:500;z-index:95;transition:transform .35s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow);display:flex;align-items:center;gap:9px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast svg{width:17px;height:17px;color:var(--mint)}
+
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .pcols{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+}
+@media(max-width:430px){
+  body{overflow-x:hidden}
+  .nav{padding:12px 14px;gap:8px}
+  .wrap{padding:0 16px}
+  .hero-grid{padding:36px 16px 40px}
+  .brand{font-size:16px;gap:6px;min-width:0;flex-shrink:1;overflow:hidden;white-space:nowrap}
+  .brand .sh{width:28px;height:28px;flex-shrink:0}
+  .cart-btn{padding:9px 12px;font-size:12.5px;flex-shrink:0}
+  .lang-btn{padding:8px 10px;font-size:12px;flex-shrink:0}
+  .ticker{font-size:11px;gap:10px;padding:7px 12px}
+  .checkout{padding:22px 16px 22px}
+  .mclose{top:10px;right:10px}
+  [dir=rtl] .mclose{left:10px;right:auto}
+  .step small{font-size:9.5px}
+  .step .dot{width:26px;height:26px;font-size:12px}
+  .steps{gap:3px}
+  .node .nc{width:64px;height:64px}
+  .btn{padding:13px 18px;font-size:14px}
+  .conav{flex-wrap:wrap}
+}
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr 1fr;gap:13px}
+  .pcols{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;gap:14px}
+  .link{min-height:30px;width:3px;height:30px;margin:0 auto}
+  .link .pkt{left:50%;top:0}.link.run .pkt{top:100%;left:50%}
+  .link .lk{position:static;transform:none;opacity:1;justify-content:center;margin-top:4px}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .link .pkt{transition:none}
+}
+
+/* ===== language toggle button ===== */
+.lang-btn{display:inline-flex;align-items:center;gap:7px;background:#dff3f0;color:var(--teal);font-weight:700;font-size:13.5px;padding:9px 14px;border-radius:30px;border:1.5px solid transparent;transition:.18s;white-space:nowrap}
+.lang-btn:hover{background:#cdeae6}
+.lang-btn svg{width:16px;height:16px}
+
+/* ===== keep numeric content in Western digits, isolated LTR ===== */
+.ltrnum{unicode-bidi:isolate;direction:ltr}
+
+/* ===== RTL overrides ===== */
+[dir=rtl] body{font-family:"Cairo",-apple-system,BlinkMacSystemFont,sans-serif}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] h4,[dir=rtl] .dsp,
+[dir=rtl] .brand,[dir=rtl] .card .info h3,[dir=rtl] .cc,[dir=rtl] .price,
+[dir=rtl] .line .ld h4,[dir=rtl] .drawer-head h3,[dir=rtl] .sub.tot,
+[dir=rtl] .summ .r.t,[dir=rtl] .tokval,[dir=rtl] .authbadge,
+[dir=rtl] .confirm h2,[dir=rtl] .receipt .r b,[dir=rtl] .masked{font-family:"Cairo",sans-serif}
+
+[dir=rtl] .hero h1{letter-spacing:0}
+[dir=rtl] .ticker{flex-direction:row-reverse}
+[dir=rtl] .trust-mini div,[dir=rtl] .secure-note,[dir=rtl] .lock-line,
+[dir=rtl] .hero-card h3,[dir=rtl] .pill,[dir=rtl] .toast{flex-direction:row-reverse}
+
+/* cart drawer slides from the LEFT in RTL */
+[dir=rtl] .drawer{right:auto;left:0;transform:translateX(-100%);box-shadow:18px 0 50px -28px rgba(0,0,0,.5)}
+[dir=rtl] .drawer.open{transform:none}
+[dir=rtl] .line .lr{text-align:left}
+[dir=rtl] .line{flex-direction:row-reverse}
+
+/* modal close moves to the left in RTL */
+[dir=rtl] .mclose{right:auto;left:14px}
+
+/* protected-payment band card text */
+[dir=rtl] .protect h2,[dir=rtl] .protect .sub{text-align:center}
+
+/* stepper reads right-to-left */
+[dir=rtl] .steps{flex-direction:row-reverse}
+
+/* payment flow reads right-to-left: customer on the right */
+[dir=rtl] .flow{direction:rtl}
+[dir=rtl] .link .pkt{left:auto;right:0;transform:translate(50%,-50%) scale(0)}
+[dir=rtl] .link.run .pkt{left:auto;right:100%;transform:translate(50%,-50%) scale(1)}
+[dir=rtl] .link.secured{background:linear-gradient(270deg,var(--teal),var(--mint))}
+
+/* numbers / amounts forced LTR even inside RTL flow */
+[dir=rtl] .cc .num,[dir=rtl] .num,[dir=rtl] #orderId,
+[dir=rtl] #tokval,[dir=rtl] #maskedPan{unicode-bidi:isolate}
+
+/* foot-grid + foot-bottom mirroring */
+[dir=rtl] .foot-bottom{flex-direction:row-reverse}
+
+@media(max-width:560px){
+  [dir=rtl] .flow{direction:rtl}
+  [dir=rtl] .link .pkt{right:50%;left:auto;top:0}
+  [dir=rtl] .link.run .pkt{right:50%;left:auto;top:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <span><b class="ltrnum">256-bit TLS</b> <span data-i18n="tick1">encrypted checkout</span></span>
+  <span><b>PCI-DSS</b> <span data-i18n="tick2">aligned</span></span>
+  <span data-i18n="tick3">Card data tokenised, never stored in the clear</span>
+</div>
+
+<header>
+  <div class="nav">
+    <a href="#" class="brand">
+      <span class="sh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      Secure<b>Pay</b> Market
+    </a>
+    <nav class="nav-links">
+      <a href="#shop" data-i18n="navShop">Shop</a>
+      <a href="#protect" data-i18n="navSecurity">Security</a>
+      <a href="#protect" data-i18n="navHow">How it works</a>
+    </nav>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()" aria-label="Switch language">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg>
+      <span id="langLabel">العربية</span>
+    </button>
+    <button class="cart-btn" onclick="openCart()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="21" r="1.6"/><circle cx="18" cy="21" r="1.6"/><path d="M2 3h2l2.4 13.2A2 2 0 0 0 8.4 18H18a2 2 0 0 0 2-1.6L21.5 8H6"/></svg>
+      <span data-i18n="navBag">Bag</span> <span class="cart-count hide ltrnum" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="heroPill">Protected checkout, every order</span></span>
+      <h1><span data-i18n="heroH1a">Shop freely.</span><br><em data-i18n="heroH1b">Pay securely.</em></h1>
+      <p data-i18n="heroP">SecurePay Market puts the payment process front and centre. Watch your card data get encrypted and tokenised, travel two protected legs, and settle by electronic funds transfer.</p>
+      <div class="conav" style="max-width:380px">
+        <button class="btn btn-primary" data-i18n="heroStart" onclick="document.getElementById('shop').scrollIntoView()">Start shopping</button>
+        <a href="#protect" class="btn btn-ghost" data-i18n="heroHow">How payments are protected</a>
+      </div>
+      <div class="trust-mini">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="trust1">Encrypted end to end</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="trust2">No card stored in the clear</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="trust3">EFT settlement</span></div>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="ccTitle">Your payment, protected</span></h3>
+      <div class="cc">
+        <div class="row"><span>SecurePay Card</span><span>Visa</span></div>
+        <div class="num ltrnum">4242 4242 4242 4242</div>
+        <div class="row"><span><span data-i18n="ccHolder">Card holder</span><b class="ltrnum">A. Sabri</b></span><span><span data-i18n="ccExpires">Expires</span><b class="ltrnum">04 / 29</b></span></div>
+      </div>
+      <div class="lock-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="ccLock">Tokenised at checkout, your real number is never exposed</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="shop">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow" data-i18n="shopEyebrow">The Marketplace</div>
+      <h2 data-i18n="shopH2">Everyday goods, secure checkout</h2>
+      <p data-i18n="shopP">Add anything to your bag, then run the protected payment flow to see how your money moves safely.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="protect" id="protect">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="protectEyebrow" style="text-align:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:9px">Securing electronic payments</div>
+    <h2 data-i18n="protectH2">How your payment is protected</h2>
+    <p class="sub" data-i18n="protectSub">Online payments are complex and near anonymous, which raises real security issues. SecurePay applies the safeguards from the e-commerce payment playbook.</p>
+    <div class="pcols">
+      <div class="pcol">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h4 data-i18n="pc1h">Customer to merchant</h4>
+        <p data-i18n="pc1p">Card data is encrypted in your browser over TLS before it ever reaches our servers.</p>
+      </div>
+      <div class="pcol">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18"/><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4"/></svg></div>
+        <h4 data-i18n="pc2h">Customer to bank</h4>
+        <p data-i18n="pc2p">A second encrypted leg carries the transaction to the acquiring financial institution.</p>
+      </div>
+      <div class="pcol">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+        <h4 data-i18n="pc3h">Electronic funds transfer</h4>
+        <p data-i18n="pc3p">Funds settle over the EFT network that links the merchant and the banks.</p>
+      </div>
+      <div class="pcol">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 0 3-3m-3 3L9 5"/><rect x="4" y="9" width="16" height="12" rx="2"/></svg></div>
+        <h4 data-i18n="pc4h">Sensitive data offline</h4>
+        <p data-i18n="pc4p">We keep only a token. Your full card number is taken offline and never retained in the clear.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand" style="color:#fff;font-size:19px"><span class="sh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5Z"/></svg></span>SecurePay Market</div>
+        <p data-i18n="footAbout" style="margin-top:12px;max-width:300px;font-size:14px">A demonstration storefront focused on secure electronic payment processes.</p>
+      </div>
+      <div><h4 data-i18n="footShop">Shop</h4><a href="#shop" data-i18n="footElectronics">Electronics</a><a href="#shop" data-i18n="footAccessories">Accessories</a><a href="#shop" data-i18n="footHome">Home</a></div>
+      <div><h4 data-i18n="footSecurity">Security</h4><a href="#protect" data-i18n="footEncryption">Encryption</a><a href="#protect" data-i18n="footTokenisation">Tokenisation</a><a href="#protect" data-i18n="footEft">EFT settlement</a></div>
+      <div><h4 data-i18n="footHelp">Help</h4><a href="#" data-i18n="footOrders">Orders</a><a href="#" data-i18n="footReturns">Returns</a><a href="#" data-i18n="footContact">Contact</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span data-i18n="footCopy">&copy; 2024 SecurePay Market. A demonstration storefront.</span>
+      <span data-i18n="footTag">B2C e-commerce, secure payment reference build</span>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag">
+  <div class="drawer-head"><h3 data-i18n="bagTitle">Your bag</h3><button class="x" onclick="closeCart()" aria-label="Close">&times;</button></div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</aside>
+
+<div class="mscrim" id="mscrim"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg">Added</span></div>
+
+<script>
+const IMG = id => "https://images.unsplash.com/photo-"+id+"?w=900&q=80&auto=format&fit=crop";
+const PRODUCTS = [
+  {id:"sp01",name:"Pulse Pro Earbuds",name_ar:"سماعات بَلس برو",cat:"Audio",cat_ar:"الصوتيات",price:129,rating:5,img:IMG("1572569511254-d8f925fe2cbb"),c:"#cfd8dc"},
+  {id:"sp02",name:"Arc Smartwatch",name_ar:"ساعة آرك الذكية",cat:"Wearables",cat_ar:"الأجهزة القابلة للارتداء",price:219,rating:5,img:IMG("1579586337278-3befd40fd17a"),c:"#2b2f36"},
+  {id:"sp03",name:"Heritage Leather Wallet",name_ar:"محفظة هيريتاج الجلدية",cat:"Accessories",cat_ar:"الإكسسوارات",price:59,rating:4,img:IMG("1627123424574-724758594e93"),c:"#6b4a32"},
+  {id:"sp04",name:"Crema Espresso Maker",name_ar:"صانعة قهوة إسبريسو كريما",cat:"Home",cat_ar:"المنزل",price:189,rating:5,img:IMG("1616388761741-a5936c6f61f6"),c:"#caa06a"},
+  {id:"sp05",name:"Halo Desk Lamp",name_ar:"مصباح مكتب هالو",cat:"Home",cat_ar:"المنزل",price:74,rating:4,img:IMG("1519219788971-8d9797e0928e"),c:"#d8d2c4"},
+  {id:"sp06",name:"Voyager Leather Backpack",name_ar:"حقيبة ظهر فوياجر الجلدية",cat:"Bags",cat_ar:"الحقائب",price:148,rating:5,img:IMG("1622560480654-d96214fdc887"),c:"#7c3b4a"},
+  {id:"sp07",name:"Court Classic Sneakers",name_ar:"حذاء كورت كلاسيك الرياضي",cat:"Footwear",cat_ar:"الأحذية",price:95,rating:4,img:IMG("1600269452121-4f2416e55c28"),c:"#e9e9e9"},
+  {id:"sp08",name:"Solis Round Sunglasses",name_ar:"نظارة سوليس الشمسية الدائرية",cat:"Accessories",cat_ar:"الإكسسوارات",price:82,rating:5,img:IMG("1511499767150-a48a237f0083"),c:"#d9b86a"},
+  {id:"sp09",name:"Boom Portable Speaker",name_ar:"مكبر صوت بوم المحمول",cat:"Audio",cat_ar:"الصوتيات",price:99,rating:4,img:IMG("1608043152269-423dbba4e7e1"),c:"#23262b"}
+];
+
+/* ===== i18n dictionary + language state ===== */
+let LANG = localStorage.getItem("spm_lang")==="ar" ? "ar" : "en";
+const T = {
+  en:{
+    docTitle:"SecurePay Market , Shop with Protected Checkout",
+    metaDesc:"SecurePay Market, a B2C store demonstrating secure electronic payment processes: encrypted checkout, EFT, and tokenisation.",
+    langLabel:"العربية",
+    tick1:"encrypted checkout", tick2:"aligned", tick3:"Card data tokenised, never stored in the clear",
+    navShop:"Shop", navSecurity:"Security", navHow:"How it works", navBag:"Bag",
+    heroPill:"Protected checkout, every order", heroH1a:"Shop freely.", heroH1b:"Pay securely.",
+    heroP:"SecurePay Market puts the payment process front and centre. Watch your card data get encrypted and tokenised, travel two protected legs, and settle by electronic funds transfer.",
+    heroStart:"Start shopping", heroHow:"How payments are protected",
+    trust1:"Encrypted end to end", trust2:"No card stored in the clear", trust3:"EFT settlement",
+    ccTitle:"Your payment, protected", ccHolder:"Card holder", ccExpires:"Expires",
+    ccLock:"Tokenised at checkout, your real number is never exposed",
+    shopEyebrow:"The Marketplace", shopH2:"Everyday goods, secure checkout",
+    shopP:"Add anything to your bag, then run the protected payment flow to see how your money moves safely.",
+    protectEyebrow:"Securing electronic payments", protectH2:"How your payment is protected",
+    protectSub:"Online payments are complex and near anonymous, which raises real security issues. SecurePay applies the safeguards from the e-commerce payment playbook.",
+    pc1h:"Customer to merchant", pc1p:"Card data is encrypted in your browser over TLS before it ever reaches our servers.",
+    pc2h:"Customer to bank", pc2p:"A second encrypted leg carries the transaction to the acquiring financial institution.",
+    pc3h:"Electronic funds transfer", pc3p:"Funds settle over the EFT network that links the merchant and the banks.",
+    pc4h:"Sensitive data offline", pc4p:"We keep only a token. Your full card number is taken offline and never retained in the clear.",
+    footAbout:"A demonstration storefront focused on secure electronic payment processes.",
+    footShop:"Shop", footElectronics:"Electronics", footAccessories:"Accessories", footHome:"Home",
+    footSecurity:"Security", footEncryption:"Encryption", footTokenisation:"Tokenisation", footEft:"EFT settlement",
+    footHelp:"Help", footOrders:"Orders", footReturns:"Returns", footContact:"Contact",
+    footCopy:"© 2024 SecurePay Market. A demonstration storefront.",
+    footTag:"B2C e-commerce, secure payment reference build",
+    bagTitle:"Your bag",
+    emptyBag:"Your bag is empty.",
+    subtotal:"Subtotal", shipping:"Shipping", free:"Free", totalLbl:"Total", tax:"Tax",
+    secureCheckout:"Secure checkout", encTokNote:"Encrypted and tokenised at payment",
+    addToBag:"Add to bag", remove:"Remove",
+    addedSuffix:" added", bagEmptyToast:"Your bag is empty",
+    stepBag:"Bag", stepShipping:"Shipping", stepPayment:"Payment", stepSecured:"Secured", stepDone:"Done",
+    backToShop:"Back to shop", cont:"Continue", back:"Back", contToPay:"Continue to payment",
+    firstName:"First name", lastName:"Last name", email:"Email", address:"Address", city:"City", country:"Country",
+    phFirst:"Amira", phLast:"Sabri", phEmail:"you@example.com", phAddr:"14 Nile Corniche", phCity:"Cairo",
+    cEgypt:"Egypt", cUAE:"United Arab Emirates", cKSA:"Saudi Arabia", cUK:"United Kingdom",
+    cardNumber:"Card number", expiry:"Expiry", cvc:"CVC",
+    errCard:"Enter a valid card number (try 4242 4242 4242 4242).", errExp:"Enter a valid future expiry.", errCvc:"3 or 4 digits.",
+    amountDue:"Amount due", paySecurely:"Pay {amt} securely",
+    completeDetails:"Please complete your details", validEmail:"Enter a valid email", checkCard:"Please check your card details",
+    vizTitle:"Securing your payment",
+    stPreparing:"Preparing secure session", stEncrypting:"Encrypting and tokenising card data",
+    stLeg1:"Encrypting customer to merchant (TLS)", stLeg2:"Encrypting customer to bank, sending over EFT",
+    stAuth:"Bank authorising the transaction", stApproved:"Approved. Funds settled by electronic funds transfer.",
+    cardDataLbl:"Card data", nodeYou:"You", nodeCust:"Customer", nodeMerch:"SecurePay", nodeMerchSub:"Merchant", nodeBank:"Bank", nodeBankSub:"Acquirer",
+    linkTls:"TLS", linkEft:"EFT", authBadge:"Payment authorised",
+    payComplete:"Payment complete", payConfirmed:"Your order is confirmed and a receipt has been emailed.",
+    rOrder:"Order", rAmount:"Amount", rPaidWith:"Paid with", rSettlement:"Settlement", rSettlementVal:"EFT, funds transferred",
+    rStored:"Stored card data", rStoredVal:"token only", endingIn:"{type} ending {last4}",
+    continueShopping:"Continue shopping"
+  },
+  ar:{
+    docTitle:"سوق سكيور باي ، تسوّق مع دفع محمي",
+    metaDesc:"سوق سكيور باي، متجر للبيع المباشر للمستهلك يوضح عمليات الدفع الإلكتروني الآمن: دفع مشفّر وتحويل أموال إلكتروني وترميز للبطاقة.",
+    langLabel:"English",
+    tick1:"دفع مشفّر", tick2:"متوافق", tick3:"بيانات البطاقة مُرمّزة، ولا تُخزَّن أبداً بشكل صريح",
+    navShop:"المتجر", navSecurity:"الأمان", navHow:"كيف يعمل", navBag:"الحقيبة",
+    heroPill:"دفع محمي مع كل طلب", heroH1a:"تسوّق بحرية.", heroH1b:"وادفع بأمان.",
+    heroP:"يضع سوق سكيور باي عملية الدفع في الصدارة. شاهد بيانات بطاقتك وهي تُشفّر وتُرمّز، وتقطع مرحلتين محميتين، ثم تُسوّى عبر التحويل الإلكتروني للأموال.",
+    heroStart:"ابدأ التسوّق", heroHow:"كيف تُحمى المدفوعات",
+    trust1:"تشفير من الطرف إلى الطرف", trust2:"لا تُخزَّن أي بطاقة بشكل صريح", trust3:"تسوية بالتحويل الإلكتروني",
+    ccTitle:"دفعتك، محمية", ccHolder:"حامل البطاقة", ccExpires:"تنتهي في",
+    ccLock:"تُرمّز عند الدفع، ولا يُكشف رقمك الحقيقي أبداً",
+    shopEyebrow:"السوق", shopH2:"سلع يومية، ودفع آمن",
+    shopP:"أضف ما تشاء إلى حقيبتك، ثم شغّل مسار الدفع المحمي لترى كيف تنتقل أموالك بأمان.",
+    protectEyebrow:"تأمين المدفوعات الإلكترونية", protectH2:"كيف تُحمى دفعتك",
+    protectSub:"المدفوعات عبر الإنترنت معقدة وشبه مجهولة، ما يثير مخاطر أمنية حقيقية. يطبّق سكيور باي ضمانات دليل الدفع في التجارة الإلكترونية.",
+    pc1h:"من العميل إلى التاجر", pc1p:"تُشفَّر بيانات البطاقة في متصفحك عبر بروتوكول TLS قبل أن تصل إلى خوادمنا.",
+    pc2h:"من العميل إلى البنك", pc2p:"تحمل مرحلة مشفّرة ثانية المعاملة إلى المؤسسة المالية المستحوذة.",
+    pc3h:"تحويل الأموال إلكترونياً", pc3p:"تُسوّى الأموال عبر شبكة التحويل الإلكتروني التي تربط التاجر بالبنوك.",
+    pc4h:"البيانات الحساسة دون اتصال", pc4p:"نحتفظ برمز فقط. يُنقل رقم بطاقتك الكامل دون اتصال ولا يُحتفظ به أبداً بشكل صريح.",
+    footAbout:"واجهة متجر توضيحية تركّز على عمليات الدفع الإلكتروني الآمن.",
+    footShop:"المتجر", footElectronics:"الإلكترونيات", footAccessories:"الإكسسوارات", footHome:"المنزل",
+    footSecurity:"الأمان", footEncryption:"التشفير", footTokenisation:"الترميز", footEft:"التسوية بالتحويل الإلكتروني",
+    footHelp:"المساعدة", footOrders:"الطلبات", footReturns:"الإرجاع", footContact:"تواصل معنا",
+    footCopy:"© 2024 سوق سكيور باي. واجهة متجر توضيحية.",
+    footTag:"تجارة إلكترونية للمستهلك، نموذج مرجعي للدفع الآمن",
+    bagTitle:"حقيبتك",
+    emptyBag:"حقيبتك فارغة.",
+    subtotal:"المجموع الفرعي", shipping:"الشحن", free:"مجاني", totalLbl:"الإجمالي", tax:"الضريبة",
+    secureCheckout:"دفع آمن", encTokNote:"مشفّر ومُرمّز عند الدفع",
+    addToBag:"أضف إلى الحقيبة", remove:"إزالة",
+    addedSuffix:" أُضيف", bagEmptyToast:"حقيبتك فارغة",
+    stepBag:"الحقيبة", stepShipping:"الشحن", stepPayment:"الدفع", stepSecured:"التأمين", stepDone:"تم",
+    backToShop:"العودة للمتجر", cont:"متابعة", back:"رجوع", contToPay:"المتابعة إلى الدفع",
+    firstName:"الاسم الأول", lastName:"اسم العائلة", email:"البريد الإلكتروني", address:"العنوان", city:"المدينة", country:"الدولة",
+    phFirst:"أميرة", phLast:"صبري", phEmail:"you@example.com", phAddr:"14 كورنيش النيل", phCity:"القاهرة",
+    cEgypt:"مصر", cUAE:"الإمارات العربية المتحدة", cKSA:"المملكة العربية السعودية", cUK:"المملكة المتحدة",
+    cardNumber:"رقم البطاقة", expiry:"تاريخ الانتهاء", cvc:"رمز التحقق",
+    errCard:"أدخل رقم بطاقة صالح (جرّب 4242 4242 4242 4242).", errExp:"أدخل تاريخ انتهاء مستقبلياً صالحاً.", errCvc:"3 أو 4 أرقام.",
+    amountDue:"المبلغ المستحق", paySecurely:"ادفع {amt} بأمان",
+    completeDetails:"يرجى إكمال بياناتك", validEmail:"أدخل بريداً إلكترونياً صالحاً", checkCard:"يرجى التحقق من بيانات بطاقتك",
+    vizTitle:"جارٍ تأمين دفعتك",
+    stPreparing:"تجهيز جلسة آمنة", stEncrypting:"تشفير وترميز بيانات البطاقة",
+    stLeg1:"تشفير من العميل إلى التاجر (TLS)", stLeg2:"تشفير من العميل إلى البنك، والإرسال عبر التحويل الإلكتروني",
+    stAuth:"البنك يصرّح بالمعاملة", stApproved:"تمت الموافقة. سُوّيت الأموال عبر التحويل الإلكتروني للأموال.",
+    cardDataLbl:"بيانات البطاقة", nodeYou:"أنت", nodeCust:"العميل", nodeMerch:"سكيور باي", nodeMerchSub:"التاجر", nodeBank:"البنك", nodeBankSub:"المستحوذ",
+    linkTls:"TLS", linkEft:"EFT", authBadge:"تمت الموافقة على الدفع",
+    payComplete:"اكتمل الدفع", payConfirmed:"تم تأكيد طلبك وأُرسل إيصال عبر البريد الإلكتروني.",
+    rOrder:"الطلب", rAmount:"المبلغ", rPaidWith:"دُفع بـ", rSettlement:"التسوية", rSettlementVal:"تحويل إلكتروني، حُوّلت الأموال",
+    rStored:"بيانات البطاقة المخزّنة", rStoredVal:"رمز فقط", endingIn:"{type} المنتهية بـ {last4}",
+    continueShopping:"متابعة التسوّق"
+  }
+};
+const t = k => (T[LANG] && T[LANG][k]!==undefined) ? T[LANG][k] : (T.en[k]!==undefined?T.en[k]:k);
+
+function applyStatic(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k=el.getAttribute("data-i18n");
+    if(T[LANG][k]!==undefined) el.innerHTML=T[LANG][k];
+  });
+  document.getElementById("langLabel").textContent=t("langLabel");
+  document.title=t("docTitle");
+  const md=document.querySelector('meta[name="description"]'); if(md) md.setAttribute("content",t("metaDesc"));
+}
+function setLang(lang){
+  LANG = lang==="ar" ? "ar" : "en";
+  localStorage.setItem("spm_lang",LANG);
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG==="ar" ? "rtl" : "ltr";
+  applyStatic();
+  renderGrid();
+  renderCart();
+  // if checkout modal is open, re-render it instantly
+  if(document.getElementById("mscrim").classList.contains("open")) renderCheckout();
+}
+function toggleLang(){ setLang(LANG==="ar"?"en":"ar"); }
+
+let cart = JSON.parse(localStorage.getItem("securepay_cart")||"[]");
+const fmt = n => "$"+n.toFixed(0);
+const pname = p => LANG==="ar" ? (p.name_ar||p.name) : p.name;
+const pcat = p => LANG==="ar" ? (p.cat_ar||p.cat) : p.cat;
+const img = p => `<img src="${p.img}" alt="${pname(p)}" loading="lazy" referrerpolicy="no-referrer" style="background:${p.c}" onerror="this.style.background='${p.c}';this.removeAttribute('src')">`;
+
+function renderGrid(){
+  document.getElementById("grid").innerHTML = PRODUCTS.map(p=>`
+    <article class="card">
+      <div class="thumb">${img(p)}</div>
+      <div class="info">
+        <span class="cat">${pcat(p)}</span>
+        <h3>${pname(p)}</h3>
+        <div class="rate">${"&#9733;".repeat(p.rating)}${"&#9734;".repeat(5-p.rating)}</div>
+        <div class="bot"><span class="price ltrnum">${fmt(p.price)}</span><button class="add" onclick="addToCart('${p.id}')">${t("addToBag")}</button></div>
+      </div>
+    </article>`).join("");
+}
+
+function addToCart(id){
+  const ex = cart.find(c=>c.id===id);
+  if(ex) ex.qty++; else cart.push({id,qty:1});
+  persist();
+  toast(pname(PRODUCTS.find(p=>p.id===id))+t("addedSuffix"));
+  bump();
+}
+function persist(){localStorage.setItem("securepay_cart",JSON.stringify(cart));renderCart();updateCount();}
+function updateCount(){const n=cart.reduce((s,c)=>s+c.qty,0);const e=document.getElementById("cartCount");e.textContent=n;e.classList.toggle("hide",n===0);}
+function bump(){const e=document.getElementById("cartCount");e.style.transform="scale(1.4)";setTimeout(()=>e.style.transform="",200);}
+function changeQty(id,d){const c=cart.find(x=>x.id===id);if(!c)return;c.qty+=d;if(c.qty<=0)cart=cart.filter(x=>x.id!==id);persist();}
+function removeLine(id){cart=cart.filter(x=>x.id!==id);persist();}
+function total(){return cart.reduce((s,c)=>s+PRODUCTS.find(p=>p.id===c.id).price*c.qty,0);}
+
+function renderCart(){
+  const body=document.getElementById("cartBody"),foot=document.getElementById("cartFoot");
+  if(cart.length===0){
+    body.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1.6"/><circle cx="18" cy="21" r="1.6"/><path d="M2 3h2l2.4 13.2A2 2 0 0 0 8.4 18H18a2 2 0 0 0 2-1.6L21.5 8H6"/></svg><p>${t("emptyBag")}</p></div>`;
+    foot.innerHTML="";return;
+  }
+  body.innerHTML=cart.map(c=>{const p=PRODUCTS.find(x=>x.id===c.id);return `
+    <div class="line">
+      <div class="lt">${img(p)}</div>
+      <div class="ld"><h4>${pname(p)}</h4><span style="font-size:12.5px;color:var(--muted)">${pcat(p)}</span>
+        <div class="qty"><button onclick="changeQty('${c.id}',-1)" aria-label="Less">&minus;</button><span class="ltrnum">${c.qty}</span><button onclick="changeQty('${c.id}',1)" aria-label="More">+</button></div>
+      </div>
+      <div class="lr"><span class="lp ltrnum">${fmt(p.price*c.qty)}</span><br><button class="rm" onclick="removeLine('${c.id}')">${t("remove")}</button></div>
+    </div>`;}).join("");
+  const tot=total(),ship=tot>=120?0:9;
+  foot.innerHTML=`
+    <div class="sub"><span>${t("subtotal")}</span><span class="ltrnum">${fmt(tot)}</span></div>
+    <div class="sub"><span>${t("shipping")}</span><span class="ltrnum">${ship===0?t("free"):fmt(ship)}</span></div>
+    <div class="sub tot"><span>${t("totalLbl")}</span><span class="ltrnum">${fmt(tot+ship)}</span></div>
+    <button class="btn btn-primary" onclick="startCheckout()">${t("secureCheckout")}</button>
+    <div class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${t("encTokNote")}</div>`;
+}
+function openCart(){document.getElementById("drawer").classList.add("open");document.getElementById("scrim").classList.add("open");document.body.style.overflow="hidden";}
+function closeCart(){document.getElementById("drawer").classList.remove("open");document.getElementById("scrim").classList.remove("open");document.body.style.overflow="";}
+function openModal(){document.getElementById("mscrim").classList.add("open");document.body.style.overflow="hidden";}
+function closeModal(){document.getElementById("mscrim").classList.remove("open");if(!document.getElementById("drawer").classList.contains("open"))document.body.style.overflow="";}
+document.getElementById("mscrim").addEventListener("click",e=>{if(e.target.id==="mscrim")closeModal();});
+
+/* ===== payment helpers ===== */
+function luhn(num){
+  const s=num.replace(/\D/g,"");
+  if(s.length<13) return false;
+  let sum=0,alt=false;
+  for(let i=s.length-1;i>=0;i--){
+    let d=parseInt(s[i],10);
+    if(alt){d*=2;if(d>9)d-=9;}
+    sum+=d;alt=!alt;
+  }
+  return sum%10===0;
+}
+function cardType(num){
+  const s=num.replace(/\D/g,"");
+  if(/^4/.test(s)) return "Visa";
+  if(/^(5[1-5]|2[2-7])/.test(s)) return "Mastercard";
+  if(/^3[47]/.test(s)) return "Amex";
+  return "";
+}
+
+/* ===== checkout state machine ===== */
+let step=1;
+function startCheckout(){
+  if(cart.length===0){toast(t("bagEmptyToast"));return;}
+  closeCart();step=1;renderCheckout();openModal();
+}
+function renderCheckout(){
+  const tot=total(),ship=tot>=120?0:9,tax=Math.round(tot*0.05),grand=tot+ship+tax;
+  const grandS=`<span class="ltrnum">${fmt(grand)}</span>`;
+  const steps=[t("stepBag"),t("stepShipping"),t("stepPayment"),t("stepSecured"),t("stepDone")];
+  document.getElementById("modal").innerHTML=`
+   <button class="mclose" onclick="closeModal()" aria-label="Close">&times;</button>
+   <div class="checkout">
+    <div class="steps">
+      ${steps.map((s,i)=>`<div class="step ${step>i+1?'done':''} ${step===i+1?'active':''}"><div class="dot">${step>i+1?'&#10003;':`<span class="ltrnum">${i+1}</span>`}</div><small>${s}</small></div>`).join("")}
+    </div>
+
+    <div class="pane ${step===1?'show':''}">
+      <div class="summ">
+        ${cart.map(c=>{const p=PRODUCTS.find(x=>x.id===c.id);return `<div class="r"><span>${pname(p)} <span class="ltrnum">&times;${c.qty}</span></span><span class="ltrnum">${fmt(p.price*c.qty)}</span></div>`;}).join("")}
+        <div class="r"><span>${t("shipping")}</span><span class="ltrnum">${ship===0?t("free"):fmt(ship)}</span></div>
+        <div class="r"><span>${t("tax")}</span><span class="ltrnum">${fmt(tax)}</span></div>
+        <div class="r t"><span>${t("totalLbl")}</span><span class="ltrnum">${fmt(grand)}</span></div>
+      </div>
+      <div class="conav"><button class="btn btn-ghost" onclick="closeModal()">${t("backToShop")}</button><button class="btn btn-primary" onclick="go(2)">${t("cont")}</button></div>
+    </div>
+
+    <div class="pane ${step===2?'show':''}">
+      <div class="two"><div class="field"><label>${t("firstName")}</label><input id="f_first" placeholder="${t("phFirst")}"></div><div class="field"><label>${t("lastName")}</label><input id="f_last" placeholder="${t("phLast")}"></div></div>
+      <div class="field"><label>${t("email")}</label><input id="f_email" type="email" placeholder="${t("phEmail")}"></div>
+      <div class="field"><label>${t("address")}</label><input id="f_addr" placeholder="${t("phAddr")}"></div>
+      <div class="two"><div class="field"><label>${t("city")}</label><input id="f_city" placeholder="${t("phCity")}"></div><div class="field"><label>${t("country")}</label><select id="f_country"><option>${t("cEgypt")}</option><option>${t("cUAE")}</option><option>${t("cKSA")}</option><option>${t("cUK")}</option></select></div></div>
+      <div class="conav"><button class="btn btn-ghost" onclick="go(1)">${t("back")}</button><button class="btn btn-primary" onclick="validateShip()">${t("contToPay")}</button></div>
+    </div>
+
+    <div class="pane ${step===3?'show':''}">
+      <div class="field cardbox" id="cardField"><label>${t("cardNumber")}</label><input id="f_card" class="ltrnum" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="23" oninput="onCard(this)"><span class="cardtype" id="cardType"></span><div class="errline">${t("errCard")}</div></div>
+      <div class="two">
+        <div class="field" id="expField"><label>${t("expiry")}</label><input id="f_exp" class="ltrnum" placeholder="MM / YY" maxlength="7" oninput="onExp(this)"><div class="errline">${t("errExp")}</div></div>
+        <div class="field" id="cvcField"><label>${t("cvc")}</label><input id="f_cvc" class="ltrnum" inputmode="numeric" placeholder="123" maxlength="4"><div class="errline">${t("errCvc")}</div></div>
+      </div>
+      <div class="summ"><div class="r t"><span>${t("amountDue")}</span><span class="ltrnum">${fmt(grand)}</span></div></div>
+      <div class="conav"><button class="btn btn-ghost" onclick="go(2)">${t("back")}</button><button class="btn btn-primary" onclick="pay()">${t("paySecurely").replace("{amt}",grandS)}</button></div>
+    </div>
+
+    <div class="pane ${step===4?'show':''}">
+      <div class="viz">
+        <h3>${t("vizTitle")}</h3>
+        <div class="stagelbl" id="stagelbl">${t("stPreparing")}</div>
+        <div class="tokrow"><div class="lbl">${t("cardDataLbl")}</div><div class="tokval ltrnum" id="tokval">4242 4242 4242 4242</div></div>
+        <div class="flow">
+          <div class="node" id="nCust"><div class="nc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><small>${t("nodeYou")}</small><span class="sub2">${t("nodeCust")}</span></div>
+          <div class="link" id="link1"><span class="pkt"></span><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="ltrnum">${t("linkTls")}</span></span></div>
+          <div class="node" id="nMerch"><div class="nc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></div><small>${t("nodeMerch")}</small><span class="sub2">${t("nodeMerchSub")}</span></div>
+          <div class="link" id="link2"><span class="pkt"></span><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="ltrnum">${t("linkEft")}</span></span></div>
+          <div class="node" id="nBank"><div class="nc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10 12 4l9 6"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/></svg></div><small>${t("nodeBank")}</small><span class="sub2">${t("nodeBankSub")}</span></div>
+        </div>
+        <div class="authbadge" id="authbadge">${t("authBadge")}</div>
+      </div>
+    </div>
+
+    <div class="pane ${step===5?'show':''}">
+      <div class="confirm">
+        <div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" style="width:34px;height:34px"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>${t("payComplete")}</h2>
+        <p>${t("payConfirmed")}</p>
+        <div class="receipt">
+          <div class="r"><span>${t("rOrder")}</span><b id="orderId" class="ltrnum"></b></div>
+          <div class="r"><span>${t("rAmount")}</span><b class="ltrnum">${fmt(grand)}</b></div>
+          <div class="r"><span>${t("rPaidWith")}</span><span class="masked" id="maskedPan">card</span></div>
+          <div class="r"><span>${t("rSettlement")}</span><span>${t("rSettlementVal")}</span></div>
+          <div class="r"><span>${t("rStored")}</span><span class="masked">${t("rStoredVal")}</span></div>
+        </div>
+        <button class="btn btn-primary" onclick="finish()">${t("continueShopping")}</button>
+      </div>
+    </div>
+   </div>`;
+}
+function go(s){step=s;renderCheckout();}
+function validateShip(){
+  const need=["f_first","f_last","f_email","f_addr","f_city"];
+  for(const id of need){const el=document.getElementById(id);if(!el.value.trim()){toast(t("completeDetails"));el.focus();return;}}
+  if(!/^\S+@\S+\.\S+$/.test(document.getElementById("f_email").value)){toast(t("validEmail"));return;}
+  go(3);
+}
+function onCard(el){
+  let v=el.value.replace(/\D/g,"").slice(0,19);
+  el.value=v.replace(/(.{4})/g,"$1 ").trim();
+  const t=cardType(v);
+  document.getElementById("cardType").textContent=t;
+  document.getElementById("cardField").classList.remove("bad");
+}
+function onExp(el){
+  let v=el.value.replace(/\D/g,"").slice(0,4);
+  if(v.length>=3) v=v.slice(0,2)+" / "+v.slice(2);
+  el.value=v;
+  document.getElementById("expField").classList.remove("bad");
+}
+function validExp(){
+  const v=document.getElementById("f_exp").value.replace(/\D/g,"");
+  if(v.length!==4) return false;
+  const mm=parseInt(v.slice(0,2),10),yy=parseInt(v.slice(2),10);
+  if(mm<1||mm>12) return false;
+  const now=new Date(),curY=now.getFullYear()%100,curM=now.getMonth()+1;
+  if(yy<curY||(yy===curY&&mm<curM)) return false;
+  return true;
+}
+let lastPan="";
+function pay(){
+  const card=document.getElementById("f_card").value;
+  const cvc=document.getElementById("f_cvc").value.replace(/\D/g,"");
+  let bad=false;
+  if(!luhn(card)){document.getElementById("cardField").classList.add("bad");bad=true;}
+  if(!validExp()){document.getElementById("expField").classList.add("bad");bad=true;}
+  if(cvc.length<3){document.getElementById("cvcField").classList.add("bad");bad=true;}
+  if(bad){toast(t("checkCard"));return;}
+  lastPan=card.replace(/\D/g,"");
+  step=4;renderCheckout();
+  runSecurePayment();
+}
+
+function runSecurePayment(){
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const U=(ms,fn)=>setTimeout(fn,reduce?0:ms);
+  const lbl=()=>document.getElementById("stagelbl");
+  const tok=()=>document.getElementById("tokval");
+  // 1: tokenise
+  U(400,()=>{ lbl().textContent=t("stEncrypting"); });
+  U(900,()=>{
+    const tv=tok(); tv.classList.add("enc");
+    const last4=lastPan.slice(-4);
+    tv.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> tok_8f3a&bull;&bull;&bull;&bull;${last4}`;
+    document.getElementById("nCust").classList.add("active");
+  });
+  // 2: leg 1 customer -> merchant
+  U(1500,()=>{ lbl().textContent=t("stLeg1"); document.getElementById("link1").classList.add("run"); });
+  U(2500,()=>{ document.getElementById("link1").classList.add("secured"); document.getElementById("nCust").classList.remove("active"); document.getElementById("nMerch").classList.add("active"); });
+  // 3: leg 2 merchant -> bank
+  U(2900,()=>{ lbl().textContent=t("stLeg2"); document.getElementById("link2").classList.add("run"); });
+  U(3900,()=>{ document.getElementById("link2").classList.add("secured"); document.getElementById("nMerch").classList.remove("active"); document.getElementById("nBank").classList.add("active"); });
+  // 4: authorising
+  U(4300,()=>{ lbl().textContent=t("stAuth"); });
+  U(5200,()=>{
+    document.getElementById("nBank").classList.remove("active"); document.getElementById("nBank").classList.add("okstate");
+    document.getElementById("authbadge").classList.add("show");
+    lbl().textContent=t("stApproved");
+  });
+  // 5: confirm
+  U(6200,()=>{ finishPayment(); });
+}
+function finishPayment(){
+  step=5;renderCheckout();
+  const oid="SPM-"+Math.floor(100000+(cart.length*7919+total()*31)%900000);
+  document.getElementById("orderId").textContent=oid;
+  document.getElementById("maskedPan").textContent=t("endingIn").replace("{type}",cardType(lastPan)||"Card").replace("{last4}",lastPan.slice(-4));
+  cart=[];persist();
+}
+function finish(){closeModal();}
+
+let tt;
+function toast(m){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2300);}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeCart();}});
+
+setLang(LANG);updateCount();
+</script>
+</body>
+</html>
